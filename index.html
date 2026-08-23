@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>OmniSync AI - Intelligent Knowledge Base</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #0055D4;
+            --primary-hover: #0044AB;
+            --bg-main: #F2F4F7;
+            --chat-bg: #FFFFFF;
+            --bot-bubble: #E9ECEF;
+            --user-bubble: #0055D4;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-main);
+            background-image: radial-gradient(circle at center, #ffffff 0%, #F2F4F7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Main Chat Widget Container */
+        .chat-widget {
+            width: 100%;
+            max-width: 440px;
+            height: 680px;
+            background: var(--chat-bg);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        /* Header Section */
+        header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #eee;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .title-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-info h1 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+            color: var(--text-muted);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #f3f4f6;
+        }
+
+        /* Chat Messages Area */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .date-divider {
+            text-align: center;
+            position: relative;
+            margin: 10px 0;
+        }
+
+        .date-divider span {
+            background: #eee;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .message {
+            max-width: 85%;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bot {
+            align-self: flex-start;
+        }
+
+        .message-user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .message-bot .bubble {
+            background: var(--bot-bubble);
+            color: var(--text-main);
+            border-radius: 16px 16px 16px 4px;
+        }
+
+        .message-user .bubble {
+            background: var(--user-bubble);
+            color: #fff;
+            border-radius: 16px 16px 4px 16px;
+            box-shadow: 0 4px 12px rgba(0, 85, 212, 0.2);
+        }
+
+        .message-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Input Area */
+        .input-panel {
+            padding: 16px 20px;
+            background: #fff;
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            background: #F3F4F6;
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 85, 212, 0.05);
+        }
+
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            resize: none;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            outline: none;
+            max-height: 100px;
+            min-height: 24px;
+        }
+
+        .attach-btn {
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Quick Actions (Chips) */
+        .chips-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 6px 12px;
+            background: #F3F4F6;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: #E5E7EB;
+        }
+
+        /* Settings Toggle */
+        .settings-overlay {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 60px);
+            background: #fff;
+            z-index: 5;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .settings-overlay.active {
+            display: flex;
+        }
+
+        .settings-overlay h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-action {
+            padding: 10px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #ef4444;
+            margin-top: auto;
+        }
+
+        /* Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            background: var(--text-main);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            z-index: 1000;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+        /* Minimized State */
+        .chat-widget.minimized {
+            height: 60px;
+            width: 300px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .chat-widget.minimized .chat-container,
+        .chat-widget.minimized .input-panel {
+            display: none;
+        }
+
+        /* Floating Launcher (when closed/minimized completely) */
+        .chat-launcher {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 85, 212, 0.4);
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        .chat-launcher:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-widget.hidden {
+            display: none;
+        }
+
+        .chat-launcher.visible {
+            display: flex;
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bounceIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-launcher" id="chat-launcher">
+        <span class="material-symbols-rounded" style="font-size: 32px;">chat</span>
+    </div>
+
+    <div class="chat-widget" id="chat-widget">
+        <header>
+            <div class="header-left">
+                <div class="avatar">
+                    <img src="https://ui-avatars.com/api/?name=OmniSync+AI&background=0055D4&color=fff" alt="Avatar" id="bot-avatar">
+                </div>
+                <div class="title-info">
+                    <h1 id="bot-name-display">OmniSync AI</h1>
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        ALWAYS ACTIVE
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="toggle-settings" title="Settings">
+                    <span class="material-symbols-rounded">settings</span>
+                </button>
+                <button class="icon-btn" id="minimize-btn" title="Minimize">
+                    <span class="material-symbols-rounded">remove</span>
+                </button>
+                <button class="icon-btn" id="close-btn" title="Close">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="settings-overlay" id="settings-panel">
+            <h2>Sync Knowledge Base</h2>
+            <div class="form-group">
+                <label>DOCUMENTATION URL</label>
+                <input type="url" id="crawl-url" placeholder="https://example.com/docs" value="https://brain-docs.com/">
+            </div>
+            <div class="form-group">
+                <label>PAGES TO SCAN</label>
+                <input type="number" id="max-pages" value="20">
+            </div>
+            <button class="btn-action" id="start-indexing">Sync Knowledge Base</button>
+            
+            <p id="status-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">Ready for sync.</p>
+            
+            <button class="btn-action btn-danger" id="reset-data">Clear AI Database</button>
+        </div>
+
+        <div class="chat-container" id="chat-box">
+            <div class="date-divider">
+                <span>TODAY</span>
+            </div>
+            
+            <div class="message message-bot">
+                <div class="bubble">
+                    Hello! I'm **OmniSync AI**. I've successfully connected to your knowledge base. How can I help you find information today?
+                </div>
+                <div class="message-label">Assistant • <span class="time-now">09:41 AM</span></div>
+            </div>
+        </div>
+
+        <div class="input-panel">
+            <div class="input-wrapper">
+                <textarea id="user-input" placeholder="Type a message..." rows="1"></textarea>
+                <span class="material-symbols-rounded attach-btn">attach_file</span>
+                <button class="send-btn" id="send-btn" disabled>
+                    <span class="material-symbols-rounded">send</span>
+                </button>
+            </div>
+            
+            <div class="chips-container">
+                <div class="chip" onclick="quickAction('Sync Status?')">Sync Status?</div>
+                <div class="chip" onclick="quickAction('Blueprint help')">Blueprint help</div>
+                <div class="chip" onclick="quickAction('Contact Support')">Contact Support</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Message sent</div>
+
+    <script>
+        const chatWidget = document.getElementById('chat-widget');
+        const chatLauncher = document.getElementById('chat-launcher');
+        const minimizeBtn = document.getElementById('minimize-btn');
+        const closeBtn = document.getElementById('close-btn');
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const toggleSettings = document.getElementById('toggle-settings');
+        const settingsPanel = document.getElementById('settings-panel');
+        const startIndexingBtn = document.getElementById('start-indexing');
+        const statusText = document.getElementById('status-text');
+
+        // Minimize functionality
+        minimizeBtn.addEventListener('click', () => {
+            chatWidget.classList.toggle('minimized');
+            minimizeBtn.querySelector('span').textContent = chatWidget.classList.contains('minimized') ? 'expand_less' : 'remove';
+        });
+
+        // Close functionality (hide widget, show launcher)
+        closeBtn.addEventListener('click', () => {
+            chatWidget.classList.add('hidden');
+            chatLauncher.classList.add('visible');
+        });
+
+        // Open functionality (show widget, hide launcher)
+        chatLauncher.addEventListener('click', () => {
+            chatWidget.classList.remove('hidden');
+            chatLauncher.classList.remove('visible');
+        });
+        
+        let chatHistory = [];
+
+        // Set times
+        document.querySelectorAll('.time-now').forEach(el => {
+            el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        });
+
+        // Toggle UI logic
+        toggleSettings.addEventListener('click', () => {
+            settingsPanel.classList.toggle('active');
+            toggleSettings.style.color = settingsPanel.classList.contains('active') ? 'var(--primary)' : 'var(--text-muted)';
+        });
+
+        // Marked config
+        marked.setOptions({ breaks: true, gfm: true });
+
+        // Auto-resize
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = userInput.scrollHeight + 'px';
+            sendBtn.disabled = !userInput.value.trim();
+        });
+
+        function createMessageElement(text, isBot = false) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isBot ? 'message-bot' : 'message-user'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            
+            if (isBot) {
+                bubble.innerHTML = marked.parse(text);
+            } else {
+                bubble.textContent = text;
+            }
+            
+            const label = document.createElement('div');
+            label.className = 'message-label';
+            label.textContent = isBot ? `Assistant • ${time}` : `You • ${time}`;
+            
+            msgDiv.appendChild(bubble);
+            msgDiv.appendChild(label);
+            return msgDiv;
+        }
+
+        async function sendMessage(text = null) {
+            const message = text || userInput.value.trim();
+            if (!message) return;
+
+            if (!text) {
+                userInput.value = '';
+                userInput.style.height = 'auto';
+                sendBtn.disabled = true;
+            }
+
+            chatBox.appendChild(createMessageElement(message, false));
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Thinking...
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'message message-bot';
+            thinkingDiv.innerHTML = '<div class="bubble">...</div>';
+            chatBox.appendChild(thinkingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, history: chatHistory })
+                });
+
+                const data = await response.json();
+                chatBox.removeChild(thinkingDiv);
+
+                if (response.ok) {
+                    const botReply = data.reply;
+                    chatBox.appendChild(createMessageElement(botReply, true));
+                    chatHistory.push({ user: message, bot: botReply });
+                    if (chatHistory.length > 5) chatHistory.shift();
+                } else {
+                    chatBox.appendChild(createMessageElement('❌ Error: ' + (data.detail || data.reply), true));
+                }
+            } catch (error) {
+                chatBox.removeChild(thinkingDiv);
+                chatBox.appendChild(createMessageElement('❌ Network error.', true));
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function quickAction(text) {
+            sendMessage(text);
+        }
+
+        sendBtn.addEventListener('click', () => sendMessage());
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Admin logic
+        startIndexingBtn.addEventListener('click', async () => {
+            const url = document.getElementById('crawl-url').value.trim();
+            if (!url) return;
+            
+            startIndexingBtn.disabled = true;
+            statusText.textContent = 'Syncing...';
+            
+            try {
+                const response = await fetch('/crawl', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url, max_pages: parseInt(document.getElementById('max-pages').value) })
+                });
+
+                if (response.ok) {
+                    statusText.textContent = 'Index in progress...';
+                    pollStatus();
+                } else {
+                    statusText.textContent = 'Failed to start.';
+                    startIndexingBtn.disabled = false;
+                }
+            } catch (e) {
+                statusText.textContent = 'Connection error.';
+                startIndexingBtn.disabled = false;
+            }
+        });
+
+        async function pollStatus() {
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch('/crawl-status');
+                    const data = await response.json();
+                    if (data.is_crawling) {
+                        statusText.textContent = `Processing: ${data.current_url}`;
+                    } else {
+                        clearInterval(interval);
+                        statusText.textContent = data.last_result || 'Done.';
+                        startIndexingBtn.disabled = false;
+                    }
+                } catch (e) { clearInterval(interval); }
+            }, 3000);
+        }
+
+        document.getElementById('reset-data').addEventListener('click', async () => {
+            if (!confirm('Wipe database?')) return;
+            await fetch('/clear-data', { method: 'POST' });
+            statusText.textContent = 'Database cleared.';
+        });
+    </script>
+</body>
+</html>
