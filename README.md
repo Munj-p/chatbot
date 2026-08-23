@@ -1,4 +1,4 @@
-# 🚀 Modern AI Chatbot - One-Click Ready
+# 🚀 AI Chatbot - 
 
 This is a premium, RAG-based AI chatbot built with **FastAPI**, **LangChain**, and **Google Gemini**. It features a stunning, modern UI with glassmorphism effects and real-time knowledge syncing.
 
@@ -42,4 +42,4 @@ The script will:
 - `start.sh`: The one-click automation tool.
 
 ---
-Built with ❤️ by your AI Coding Assistant.
+Built with ❤️ 
